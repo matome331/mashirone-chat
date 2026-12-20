@@ -1,4 +1,4 @@
-<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q8h9LK+ubQSdkCu/QMJC03OjU6TiMCBOqj24QHv2Zpo='; style-src 'sha256-8rOD0HbBdvfOqxC7cICtkqiYQpU8gyuDIPn/fN88JtY='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=referrer content=no-referrer><link rel=icon href="data:,"><title>背景透過ツール</title>
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mryfe+5IXRZUgES74s1tTMQl4DFFqzu6MOxPuyNiu48='; style-src 'sha256-z94yWHLsk1/bALt6bIWzR0vLnVu+dIFgge+6mSCVzUA='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=referrer content=no-referrer><link rel=icon href="data:,"><title>背景透過ツール</title>
 <style>
 *{box-sizing:border-box}body{background:linear-gradient(135deg,#ffe4e1,#e0ffff) fixed;color:#4a4a4a;font:14px/1.65 'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif;margin:0 auto;padding:16px;max-width:940px}h1{text-align:center;color:#f28baf;font-size:1.4rem;font-weight:900;margin:6px 0 18px}section{border-radius:18px;background:#ffffffdb;box-shadow:0 4px 15px #0000000a;padding:18px;border:1px solid white}main{display:grid;grid-template-columns:1.8fr 1fr;gap:16px;margin-top:16px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,select{background:white;border:1px solid #e4e5ed;color:#555369;padding:9px 14px;border-radius:24px;font:inherit;font-weight:bold;cursor:pointer}button:hover,button[aria-pressed=true]{background:#ffedf4;color:#ae416a;border-color:#f8b6cf}.blue,.pink{background:#7cbfe6;color:#173e55;border:none}.pink{background:#f28baf;color:#56233a;width:100%;padding:13px}small,#msg{color:#686879;font-size:12px}#screen{background:repeating-conic-gradient(#e4e7ef 0 25%,#fff 0 50%) 0/24px 24px;margin:14px 0;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:clamp(240px,42vh,440px);object-fit:contain;cursor:crosshair}input{accent-color:#e679a1}input[type=range]{width:100%;margin:12px 0}h2{font-size:16px;margin:0}label{display:block;margin:18px 0}output{float:right;color:#b34b73}#msg{margin-left:auto;overflow-wrap:anywhere}footer{text-align:center;padding:18px}hr{border:none;border-top:1px solid #eee;margin:18px 0}button:disabled{opacity:.5}#frame{flex:1;width:40px}progress{width:100%}@media(max-width:700px){main{grid-template-columns:1fr}section{padding:13px}body{padding:10px}canvas{height:260px}button,select{padding:8px 11px}}
 
@@ -69,7 +69,10 @@ header{padding:10px 0}h1{font-size:19px}section{padding:12px 14px}h2{font-size:1
 .stepper .scrub:focus{cursor:text;user-select:text;touch-action:auto;background:white;outline:2px solid #7cbfe6}
 .stepper .scrub.active{background:#b03b69;color:white}
 .setting .row{gap:4px;font-size:14px}
-.popupTitle{justify-content:space-between}.inline0{--key:white}.inline1{--key:#00ed00}.inline2{--key:#ced3e5}#bg .inline3{background:#171923}#bg .inline4{background:#a2dcfa}#bg .inline5{background:#ffbed7}</style>
+.popupTitle{justify-content:space-between}.inline0{--key:white}.inline1{--key:#00ed00}.inline2{--key:#ced3e5}#bg .inline3{background:#171923}#bg .inline4{background:#a2dcfa}#bg .inline5{background:#ffbed7}#screen{position:relative}
+#empty{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;max-width:94%;background:#fff;color:#435c76;border:1px dashed #7cbfe6;padding:12px 21px}
+#empty:hover{background:#eefaff}
+</style>
 <header><h1>🐾 背景透過ツール</h1><button id=help aria-label="操作のヒント" aria-haspopup=dialog>?</button></header>
 <main>
 <section class=pick><h2><i>1</i>画像を選ぶ</h2>
@@ -87,7 +90,7 @@ header{padding:10px 0}h1{font-size:19px}section{padding:12px 14px}h2{font-size:1
 <button data-color="white" aria-label="白" title="白"></button>
 <button data-color="#a2dcfa" aria-label="水色" title="水色" class=inline4></button>
 <button data-color="#ffbed7" aria-label="ピンク" title="ピンク" class=inline5></button></div>
-<div id=sampleHint role=status></div><div id=screen><canvas id=cv></canvas></div>
+<div id=sampleHint role=status></div><div id=screen><canvas id=cv></canvas><button id=empty>＋ 画像を選択・ドロップ</button></div>
 <div class=row><button id=play aria-label="再生" title="再生"></button><input id=frame aria-keyshortcuts="ArrowLeft ArrowRight" title="一時停止中は ← → でコマ送り" aria-label=コマ type=range min=0 value=0><small id=count></small></div></section>
 <section class=save><h2><i>3</i>保存する</h2>
 <button class=pink id=save>↓ 透過動画を保存 <b>WebM</b></button><progress hidden id=bar></progress>
@@ -434,7 +437,12 @@ for(let [k,id] of pairs){
  el.onlostpointercapture=()=>{drag=null;el.classList.remove('active')}
 }
 $('tol').oninput=$('edge').oninput=$('noise').oninput=adjust;$('reset').onclick=()=>{pins=[];undone=[];resetControls();adjust()};adjust()
-function lock(b){working=b;document.querySelectorAll('button,input,select').forEach(el=>el.disabled=b);historyButtons()}
+function lock(b){working=b;document.querySelectorAll('button,input,select').forEach(el=>el.disabled=b);historyButtons()
+ const empty=!frames.length
+ $('empty').hidden=b||!empty
+ for(const id of ['play','frame','save','png','before','after','dropKey'])$(id).disabled=b||empty
+ if(empty){$('frame').value=0;$('count').textContent='—'}
+}
 async function load(f){
  if(!f||working)return
  sampleMode(false);stop();lock(true);frames=[];ctx.clearRect(0,0,w||0,h||0);$('note').textContent='';$('msg').textContent='読み込み中…'
@@ -511,6 +519,7 @@ $('save').onclick=async()=>{
  }catch(e){$('note').textContent='保存できませんでした。'+(error||e).message}finally{enc.forEach(e=>{if(e.state!=='closed')e.close()});bar.hidden=true;lock(false)}
 }
 $('demo').onclick=()=>load({demo:true})
-$('demo').click()
+$('empty').onclick=()=>$('file').click()
+lock(false)
 </script></html>
 
